@@ -8,6 +8,8 @@
   <a href="https://derewah.dev/projects/multikart-wm"><img src="assets/read.png" alt="Read the blog post" height="42"></a>
 </p>
 
+<p align="center"><img src="assets/preview.gif" alt="Five players' views and a free camera of one race on Waluigi Pinball, every frame drawn by the model" width="760"></p>
+
 A **transition model** predicts the race state (every kart, item, item box and moving course object) 15 times a second
 from every player's keys, and a **renderer** per player draws that player's view from the state. One model per course.
 
