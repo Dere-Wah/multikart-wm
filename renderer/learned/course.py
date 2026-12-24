@@ -43,7 +43,7 @@ class Course:
     word_width: int = 0  # columns kept for those words, the most any object has
     object_mean: tuple = ()  # per object row, of its counter, state and words
     object_scale: tuple = ()
-    animations: tuple = ()  # race frames each of the course's texture animations lasts (mkds.animation)
+    animations: tuple = ()  # race frames each of the course's texture animations lasts (recorder.animation)
 
     @property
     def clock_periods(self):
@@ -118,7 +118,7 @@ def main():
     p.add_argument("--rom", required=True, help="for the course's animations")
     p.add_argument("--out", type=Path, required=True, help=f"the views folder's {FILE}")
     args = p.parse_args()
-    from mkds.animation import lengths
+    from recorder.animation import lengths
 
     track = json.loads((Path(args.cache) / "meta.json").read_text())["track"]
     course = Course.from_cache(args.cache, lengths(args.rom, track))

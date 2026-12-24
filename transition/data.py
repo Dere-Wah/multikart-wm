@@ -150,7 +150,7 @@ def build(out, folders, rom="roms/mkds.nds", layout=None, workers=16):
     meta.update(races=len(files), steps=int(offsets[-1]))
     (out / "meta.json").write_text(json.dumps(meta, indent=1))
     glitches = clean_boxes(out)
-    from mkds.bot.track import Track
+    from recorder.bot.track import Track
 
     Track.from_rom(rom, meta["track"]).save(out / "track.npz")
     validation = int((seeds % VALIDATION_EVERY == 0).sum())

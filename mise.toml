@@ -53,7 +53,7 @@ description = "Record the race TRACK's demo starts from (DATA/TRACK/start), afte
 run = '''
 : "${TRACK:?set TRACK to a course, e.g. TRACK=waluigi_pinball}"
 [ -f "roms/${TRACK}_vs.dst" ] || mise run savestate
-uv run python -m data.collect --track "$TRACK" --out "${DATA:-out}/$TRACK/start" --races 1 --state-only --max-frames 1200
+uv run python -m recorder.record --track "$TRACK" --out "${DATA:-out}/$TRACK/start" --races 1 --state-only --max-frames 1200
 '''
 
 [tasks."demo:weights"]
@@ -79,7 +79,7 @@ uv run python -m demo.model.server --weights "demo/weights/$TRACK" --port "${POR
 description = "Make TRACK's VS race savestate, roms/TRACK_vs.dst (150cc, 7 CPU karts)"
 run = '''
 : "${TRACK:?set TRACK to a course, e.g. TRACK=waluigi_pinball}"
-mkdir -p "${DATA:-out}/$TRACK" && uv run python -m mkds.menu --vs --track "$TRACK" --save "roms/${TRACK}_vs.dst" --sheet "${DATA:-out}/$TRACK/menu.png"
+mkdir -p "${DATA:-out}/$TRACK" && uv run python -m recorder.menu --vs --track "$TRACK" --save "roms/${TRACK}_vs.dst" --sheet "${DATA:-out}/$TRACK/menu.png"
 '''
 
 [tasks.record]
@@ -88,8 +88,8 @@ run = '''
 : "${TRACK:?set TRACK to a course, e.g. TRACK=waluigi_pinball}"
 kind=${KIND:-state}
 extra=$([ "$kind" = views ] || echo --state-only)
-data/launch.sh "${DATA:-out}/$TRACK/$kind" "${SEED:-0}" "${RACES:-100}" "${JOBS:-8}" --track "$TRACK" --max-frames "${MAX_FRAMES:-21600}" $extra
-uv run python -m data.audit "${DATA:-out}/$TRACK/$kind"
+recorder/launch.sh "${DATA:-out}/$TRACK/$kind" "${SEED:-0}" "${RACES:-100}" "${JOBS:-8}" --track "$TRACK" --max-frames "${MAX_FRAMES:-21600}" $extra
+uv run python -m recorder.audit "${DATA:-out}/$TRACK/$kind"
 '''
 
 [tasks.cache]

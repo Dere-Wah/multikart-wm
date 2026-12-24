@@ -176,8 +176,8 @@ def closed_loop(model, races, n=64, horizon=450, steps=8, seed=0):
     """Rollouts where every kart is driven by a good driver (the races' bot, Style.clean) reading the predicted state;
     the recorded keys are not used. Event rates are compared with the good drivers of the recorded races over the same
     windows. Returns (metrics, played arrays)."""
-    from mkds.bot.driver import ACTION_KEYS, Driver, Style
-    from mkds.bot.track import Track
+    from recorder.bot.driver import ACTION_KEYS, Driver, Style
+    from recorder.bot.track import Track
 
     track = Track.load(races.track_file)
     bits = np.array([races.meta["key_bits"][BOT_KEYS[a]] for a in ACTION_KEYS], np.int64)

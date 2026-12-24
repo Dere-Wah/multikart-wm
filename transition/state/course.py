@@ -1,6 +1,6 @@
 """A course's state spec, found from its recordings, and the cache columns it adds (transition.state.spec).
 
-Race files (data.collect) hold, besides the karts, items and item boxes: each kart's up direction and its game
+Race files (recorder.record) hold, besides the karts, items and item boxes: each kart's up direction and its game
 state words (kart_extra, kart_flags), and every course map object's record (objects). `find` picks from a sample of
 races what of these changes on this course; `kart_columns` and `box_rows` turn one race into the cache's kart and box
 arrays with those columns added.
@@ -9,7 +9,8 @@ arrays with those columns added.
 import json
 
 import numpy as np
-from mkds.fields import (
+
+from recorder.fields import (
     ITEM_BOX_FIELDS,
     KART_FIELDS,
     KART_FLAG_FIELDS,
@@ -18,7 +19,6 @@ from mkds.fields import (
     OBJECT_ROT_Y,
     OBJECT_STATE,
 )
-
 from transition.state.fields import CATEGORICAL, CONTINUOUS
 from transition.state.spec import Spec
 

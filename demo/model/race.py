@@ -55,7 +55,7 @@ class Race:
     def __init__(self, folder, device="cuda", compile=True, flow_steps=4, renderer_steps=4, seed=0):
         """folder: a course's weights folder (weights.py). flow_steps: the transition model's sampling steps (4 is
         about as good as 8); renderer_steps: the renderer's (1 is its regression output)."""
-        from mkds.bot.track import Track
+        from recorder.bot.track import Track
 
         folder = Path(folder)
         self.device, self.flow_steps = torch.device(device), flow_steps
@@ -117,7 +117,7 @@ class Race:
 
     def reset(self):
         """Back to the grid, with new bots."""
-        from mkds.bot.driver import Driver, Style
+        from recorder.bot.driver import Driver, Style
 
         self.now = {name: value.clone() for name, value in self.grid.items()}
         self.cache = Cache(self.model.window)
@@ -151,7 +151,7 @@ class Race:
         return self.renderer.render(state, {f"view_{kart}"})[f"view_{kart}"]
 
     def _bot_keys(self, kart):
-        from mkds.bot.driver import ACTION_KEYS
+        from recorder.bot.driver import ACTION_KEYS
 
         bits = np.array([self.key_bits[BOT_KEYS[a]] for a in ACTION_KEYS], np.int64)
         c, out = self.col, np.zeros(KARTS, np.int64)

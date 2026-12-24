@@ -1,7 +1,7 @@
 """Free-camera frames and their inputs, from a folder of race files recorded with views.
 
 A race has free views in two places: its own file's view 8, a camera near the road and the karts
-(mkds.freecam.FreeCamera), and, where data.collect --noclip-views recorded them, those of noclip_<seed>.h5 beside it,
+(recorder.freecam.FreeCamera), and, where recorder.record --noclip-views recorded them, those of noclip_<seed>.h5 beside it,
 a camera flying anywhere over the course. The race's state is in its own file for both.
 """
 

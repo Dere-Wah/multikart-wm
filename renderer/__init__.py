@@ -10,7 +10,7 @@ one can be swapped for another:
 
 A state is a dict of numpy arrays: "kart" (8, len(KART_FIELDS)), "items" (n, len(ITEM_FIELDS)),
 "item_boxes" (n, len(ITEM_BOX_FIELDS)) and "race" (len(RACE_FIELDS)), with the fields of
-mkds.fields. render() is called once per state step, in order; a renderer that keeps its own
+recorder.fields. render() is called once per state step, in order; a renderer that keeps its own
 history (a camera, animations) follows the states it is given and draws only what is wanted.
 """
 

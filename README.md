@@ -32,6 +32,7 @@ TRACK=waluigi_pinball mise run demo           # http://localhost:8080
 
 | Folder | What it is |
 |---|---|
+| [`recorder/`](recorder) | the real game in an emulator, from your copy: its race state, the bot, recording races |
 | [`transition/`](transition) | the transition model: the training cache, the model, training, evaluation |
 | [`renderer/`](renderer) | the kart renderer and its autoencoder, and the optional free-camera renderer |
 | [`demo/`](demo) | a local server running one race (`model/`) and the page to play it (`client/`) |

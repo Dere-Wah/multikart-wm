@@ -3,7 +3,7 @@ __pycache__/
 .ruff_cache/
 
 # Your ROM, savestates and the game's save memory: never committed.
-roms/
+/roms
 *.nds
 *.dst
 *.dsv

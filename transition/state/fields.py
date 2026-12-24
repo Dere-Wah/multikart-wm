@@ -1,6 +1,6 @@
 """How the transition model sees each field of the race state.
 
-A race file's kart state has 39 columns (mkds.fields.KART_FIELDS). The model treats them in three ways:
+A race file's kart state has 39 columns (recorder.fields.KART_FIELDS). The model treats them in three ways:
     continuous    predicted as a change from the last step, by flow matching
     categorical   predicted as a class, drawn from the model's probabilities
     derived       computed from the predicted state (place, race time, race progress), never predicted
@@ -92,6 +92,6 @@ CHARACTERS = (
 KART_MODELS = 64  # kart model ids are below this
 
 ITEM_STEP_FEATURES = 7  # active, x, y, z, vx, vy, vz
-# Item boxes (mkds.fields.ITEM_BOX_FIELDS: present, respawn, x, y, z): presence is a class, the rest continuous
+# Item boxes (recorder.fields.ITEM_BOX_FIELDS: present, respawn, x, y, z): presence is a class, the rest continuous
 # changes.
 BOX_POSITION = (1, 2, 3)  # x, y, z among a box row's continuous columns (after "present")

@@ -7,7 +7,7 @@
       transition.pt     the transition model, with the meta.json of the cache it was trained on
       renderer.pt       the kart renderer (its EMA weights and settings)
       autoencoder.pt    the renderer's autoencoder
-      race/             the races of RACES (one is enough: data.collect --races 1 --state-only), laid out as the
+      race/             the races of RACES (one is enough: recorder.record --races 1 --state-only), laid out as the
                         transition model reads them (transition.data build --meta), with the course's route for the bot
 
 The models are the checkpoints of skills/train-a-course: runs/long-play, runs/renderer and runs/autoencoder.

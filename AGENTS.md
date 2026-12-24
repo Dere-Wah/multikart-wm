@@ -13,4 +13,5 @@ Rules:
 - Never commit the ROM, savestates, the game's save memory, races, caches, checkpoints, or images and videos made from
   the game. They stay in `roms/`, `out/` or the user's `DATA` folder.
 - `mise run lint` passes before every commit.
+- `recorder/` is the only code that runs the game; the models read only what it records.
 - The code documents itself where a constant, field or function is defined; a folder's README explains how its parts fit.

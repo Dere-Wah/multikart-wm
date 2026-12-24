@@ -16,7 +16,7 @@ decoded:
 - Entity tokens: the 8 karts (each with its character, kart, items, keys held), the followed kart's
   history, the 75 item rows, the item boxes, the course's map objects (pinballs, flippers, ghosts: a
   course.Course with objects), the race clock and the camera. Every one with a place in the course is
-  projected through the camera (mkds.camera.project's convention) to a screen position, depth, apparent
+  projected through the camera (recorder.camera.project's convention) to a screen position, depth, apparent
   size and whether it is in view.
 - Patch tokens: 2x2 latent cells each. Each block has self-attention over the patches (2D rotary),
   cross-attention to the entity tokens, and an MLP; the noise level and the clock modulate it

@@ -5,7 +5,7 @@ description: Train multikart-wm on a Mario Kart DS course from your own copy of 
 
 # Train the world model on a course
 
-In: your copy of Mario Kart DS (USA) as `roms/mkds.nds`, and a course (`TRACK`, its name in `mkds/tracks.py`, e.g.
+In: your copy of Mario Kart DS (USA) as `roms/mkds.nds`, and a course (`TRACK`, its name in `recorder/tracks.py`, e.g.
 `waluigi_pinball`). Out, in `DATA/TRACK/runs/`: the transition model (`long-play/`), the autoencoder (`autoencoder/`)
 and the kart renderer (`renderer/`), ready for [`local-demo`](../local-demo/SKILL.md).
 
@@ -31,7 +31,7 @@ KIND=probe RACES=6 JOBS=6 mise run record              # a probe: 6 to 8 karts s
 ```
 
 If karts fall or stand still in the probe, usually in one place over and over, add the course to `TUNING` in
-`mkds/bot/driver.py`, as its comment explains.
+`recorder/bot/driver.py`, as its comment explains.
 
 ## 2. State races
 
@@ -91,7 +91,7 @@ A fine-tune of the kart renderer that draws the race from any camera. Record no-
 then train:
 
 ```bash
-uv run python -m data.collect --track $TRACK --out $DATA/$TRACK/views --existing --noclip-views 1
+uv run python -m recorder.record --track $TRACK --out $DATA/$TRACK/views --existing --noclip-views 1
 mise run train:free-camera
 uv run python -m renderer.free_camera.film --checkpoint $DATA/$TRACK/runs/free-camera/checkpoint.pt \
   --ae $DATA/$TRACK/runs/autoencoder/checkpoint.pt --race $DATA/$TRACK/views/race_100000.h5 --orbit 0 --out film.mp4

@@ -36,7 +36,7 @@ ITEM_TYPE_NONE = len(ITEM_TYPES)
 
 TIMERS = ("boost", "mushroom", "star", "shrink", "ink", "boo", "bullet")
 KEYS = ("A", "B", "LEFT", "RIGHT", "R", "L")  # the keys a player can hold
-CAMERA = 11  # eye, look-at target, up, tan of half the field of view, aspect (mkds.camera.CAMERA_FIELDS)
+CAMERA = 11  # eye, look-at target, up, tan of half the field of view, aspect (recorder.camera.CAMERA_FIELDS)
 KART_NUMERIC = 34
 HISTORY_NUMERIC = 15
 ITEM_NUMERIC = 8
