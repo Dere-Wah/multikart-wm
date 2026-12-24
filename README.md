@@ -43,4 +43,4 @@ TRACK=waluigi_pinball mise run demo           # http://localhost:8080
 - [kart-wm](https://github.com/aliabbaspanju/kart-wm) by Ali Panju: a world model of Mario Kart DS
 - [Beyond Pixels](https://kyutai.org/beyondpixels/) by Kyutai: state-centric world models
 
-Fan project, not affiliated with Nintendo.
+Fan project, not affiliated with Nintendo. MIT license ([LICENSE](LICENSE)).

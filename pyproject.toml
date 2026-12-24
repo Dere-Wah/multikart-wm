@@ -3,6 +3,7 @@ name = "multikart-wm"
 version = "0.1.0"
 description = "A multiplayer world model of Mario Kart DS"
 requires-python = ">=3.10,<3.11"
+license = "MIT"
 dependencies = [
     "aiohttp>=3.10",
     "h5py>=3.12",
