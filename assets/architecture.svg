@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="300" viewBox="0 0 880 300" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1b2550"/>
+      <stop offset="1" stop-color="#0b1020"/>
+    </linearGradient>
+    <linearGradient id="model" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff4f6d"/>
+      <stop offset="1" stop-color="#ffb347"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8a94b4"/>
+    </marker>
+  </defs>
+  <rect width="880" height="300" rx="18" fill="url(#bg)"/>
+  <g fill="#e8ecf8" font-size="15">
+    <rect x="30" y="70" width="150" height="54" rx="10" fill="#1a2340" stroke="#26304f"/>
+    <text x="105" y="102" text-anchor="middle">keys of 8 players</text>
+    <rect x="30" y="160" width="150" height="54" rx="10" fill="#1a2340" stroke="#26304f"/>
+    <text x="105" y="185" text-anchor="middle">past race states</text>
+    <text x="105" y="203" text-anchor="middle" fill="#8a94b4" font-size="12">the last 96 steps</text>
+
+    <rect x="240" y="105" width="190" height="74" rx="12" fill="url(#model)"/>
+    <text x="335" y="138" text-anchor="middle" font-weight="700" fill="#0b1020" font-size="17">transition model</text>
+    <text x="335" y="160" text-anchor="middle" fill="#0b1020" font-size="12">space-time encoder + flow</text>
+
+    <rect x="490" y="105" width="140" height="74" rx="12" fill="#1a2340" stroke="#4fd1ff"/>
+    <text x="560" y="138" text-anchor="middle" font-weight="700">next state</text>
+    <text x="560" y="160" text-anchor="middle" fill="#8a94b4" font-size="12">karts, items, boxes</text>
+
+    <rect x="690" y="40" width="160" height="50" rx="10" fill="url(#model)"/>
+    <text x="770" y="70" text-anchor="middle" font-weight="700" fill="#0b1020">renderer, player 1</text>
+    <rect x="690" y="117" width="160" height="50" rx="10" fill="url(#model)" opacity="0.75"/>
+    <text x="770" y="147" text-anchor="middle" font-weight="700" fill="#0b1020">renderer, player …</text>
+    <rect x="690" y="194" width="160" height="50" rx="10" fill="url(#model)" opacity="0.55"/>
+    <text x="770" y="224" text-anchor="middle" font-weight="700" fill="#0b1020">renderer, player 8</text>
+  </g>
+  <g stroke="#8a94b4" stroke-width="2" fill="none" marker-end="url(#arrow)">
+    <path d="M180 97 C210 97 210 130 238 132"/>
+    <path d="M180 187 C210 187 210 155 238 152"/>
+    <path d="M430 142 L488 142"/>
+    <path d="M630 130 C660 120 660 70 688 66"/>
+    <path d="M630 142 L688 142"/>
+    <path d="M630 154 C660 164 660 214 688 218"/>
+    <path d="M560 179 C560 265 105 265 105 216" stroke-dasharray="6 5"/>
+  </g>
+  <text x="335" y="282" text-anchor="middle" fill="#8a94b4" font-size="13">fed back, 15 times a second</text>
+  <text x="770" y="275" text-anchor="middle" fill="#8a94b4" font-size="13">each player's 256×192 view</text>
+</svg>

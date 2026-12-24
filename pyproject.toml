@@ -1,0 +1,32 @@
+[project]
+name = "multikart-wm"
+version = "0.1.0"
+description = "A multiplayer world model of Mario Kart DS"
+requires-python = ">=3.10,<3.11"
+dependencies = [
+    "aiohttp>=3.10",
+    "h5py>=3.12",
+    "ndspy>=4.2.0",
+    "numpy",
+    "pillow>=11.0.0",
+    # DeSmuME with ctypes structs for Mario Kart DS's RAM, for recording races. It installs the module `desmume`, as
+    # py-desmume does, so the two cannot be installed together. Linux x86_64 wheels only.
+    "py-desmume-mkds==0.0.20",
+    "torch>=2.14.1",
+]
+
+[dependency-groups]
+# Training the renderers: LPIPS (their loss and evaluation), and videos of the free camera (renderer.free_camera.film).
+train = ["lpips>=0.1.4", "imageio-ffmpeg>=0.5"]
+# Optional: training metrics and images in wandb (--wandb PROJECT).
+wandb = ["wandb>=0.19"]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+# The code builds records with dict(key=value) calls, which read like the keyword arguments they often become.
+ignore = ["C408"]

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>multikart-wm</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <span class="logo">multikart<span>-wm</span></span>
+        <span class="course" id="course">connecting…</span>
+      </div>
+      <nav>
+        <a href="https://derewah.dev/projects/multikart-wm" target="_blank" rel="noopener">Blog post</a>
+        <a href="https://multikart.derewah.dev" target="_blank" rel="noopener">Multiplayer demo</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="screen-card">
+        <div class="screen">
+          <canvas id="view" width="256" height="192"></canvas>
+          <div class="overlay" id="overlay"></div>
+        </div>
+        <div class="readout">
+          <div><label>Place</label><b id="place">–</b></div>
+          <div><label>Lap</label><b id="lap">–</b></div>
+          <div><label>Item</label><b id="item">–</b></div>
+          <div><label>Time</label><b id="time">0.00</b></div>
+        </div>
+        <div class="keys">
+          <span><kbd>↑</kbd> or <kbd>X</kbd> accelerate</span>
+          <span><kbd>↓</kbd> or <kbd>Z</kbd> brake</span>
+          <span><kbd>←</kbd> <kbd>→</kbd> steer</span>
+          <span><kbd>Space</kbd> hop and drift</span>
+          <span><kbd>C</kbd> use item</span>
+          <span><kbd>1</kbd>–<kbd>8</kbd> drive a racer</span>
+        </div>
+      </section>
+
+      <aside>
+        <div class="card">
+          <div class="card-head">
+            <h2>Racers</h2>
+            <button id="start" class="primary">Start race</button>
+          </div>
+          <ol id="racers"></ol>
+        </div>
+        <div class="card">
+          <h2>Map</h2>
+          <canvas id="map" width="320" height="240"></canvas>
+        </div>
+      </aside>
+    </main>
+
+    <footer>
+      Every frame is drawn by a world model from a state it predicts. Fan project, not affiliated with Nintendo.
+    </footer>
+    <script src="/app.js"></script>
+  </body>
+</html>

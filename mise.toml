@@ -1,0 +1,165 @@
+# mise pins the tools and runs the tasks; uv owns Python (3.10) and the environment (pyproject.toml, uv.lock).
+#
+#   mise trust && mise install    # uv and ruff
+#   mise run install              # the environment; install:train adds what training needs
+#   mise tasks                    # everything else
+#
+# Tasks take their settings from the environment: TRACK (a course, e.g. waluigi_pinball) and DATA (where races,
+# caches and runs go, default ./out: it needs hundreds of GB to train). Put settings of your machine in
+# mise.local.toml, which is not committed:
+#
+#   [env]
+#   DATA = "/big/disk/multikart"
+#   GPUS = "8"
+min_version = "2026.10.17"
+
+[tools]
+uv = "0.13.15"
+ruff = "0.17.7"
+
+[settings]
+lockfile = true
+lockfile_platforms = ["linux-x64"]  # py-desmume-mkds publishes Linux x86_64 wheels only
+python.uv_venv_auto = true
+
+[env]
+# uv installs and picks its own Python, whatever the machine has.
+UV_PYTHON_PREFERENCE = "managed"
+UV_PYTHON_DOWNLOADS = "automatic"
+# The emulator runs without a display or sound.
+SDL_VIDEODRIVER = "dummy"
+SDL_AUDIODRIVER = "dummy"
+
+[tasks.install]
+description = "Install Python 3.10 and the environment (uv sync)"
+run = "uv sync"
+
+[tasks."install:train"]
+description = "Install what training needs too; WANDB=1 adds wandb"
+run = 'uv sync --group train ${WANDB:+--group wandb}'
+
+[tasks.lint]
+description = "Check the code and its formatting (ruff)"
+run = ["ruff check .", "ruff format --check ."]
+
+[tasks.format]
+description = "Format the code and apply ruff's safe fixes"
+run = ["ruff check --fix .", "ruff format ."]
+
+# ---------- the demo ----------
+
+[tasks."demo:record"]
+description = "Record the race TRACK's demo starts from (DATA/TRACK/start), after making TRACK's savestate if missing"
+run = '''
+: "${TRACK:?set TRACK to a course, e.g. TRACK=waluigi_pinball}"
+[ -f "roms/${TRACK}_vs.dst" ] || mise run savestate
+uv run python -m data.collect --track "$TRACK" --out "${DATA:-out}/$TRACK/start" --races 1 --state-only --max-frames 1200
+'''
+
+[tasks."demo:weights"]
+description = "Make TRACK's weights folder: your trained models (DATA/TRACK/runs) and the race the demo starts from (DATA/TRACK/start)"
+run = '''
+: "${TRACK:?set TRACK to a course, e.g. TRACK=waluigi_pinball}"
+d=${DATA:-out}/$TRACK
+uv run python -m demo.model.weights --course "$TRACK" --races "$d/start" --out demo/weights \
+  --transition "$d/runs/long-play/checkpoint.pt" --renderer "$d/runs/renderer/checkpoint.pt" \
+  --autoencoder "$d/runs/autoencoder/checkpoint.pt"
+'''
+
+[tasks.demo]
+description = "Play TRACK in the browser on http://localhost:8080 (PORT); DEVICE=cpu without a GPU"
+run = '''
+: "${TRACK:?set TRACK to a course, e.g. TRACK=waluigi_pinball}"
+uv run python -m demo.model.server --weights "demo/weights/$TRACK" --port "${PORT:-8080}" --device "${DEVICE:-cuda}"
+'''
+
+# ---------- training a course ----------
+
+[tasks.savestate]
+description = "Make TRACK's VS race savestate, roms/TRACK_vs.dst (150cc, 7 CPU karts)"
+run = '''
+: "${TRACK:?set TRACK to a course, e.g. TRACK=waluigi_pinball}"
+mkdir -p "${DATA:-out}/$TRACK" && uv run python -m mkds.menu --vs --track "$TRACK" --save "roms/${TRACK}_vs.dst" --sheet "${DATA:-out}/$TRACK/menu.png"
+'''
+
+[tasks.record]
+description = "Record RACES races of TRACK on JOBS processes from seed SEED into DATA/TRACK/KIND (default state; views: with the views)"
+run = '''
+: "${TRACK:?set TRACK to a course, e.g. TRACK=waluigi_pinball}"
+kind=${KIND:-state}
+extra=$([ "$kind" = views ] || echo --state-only)
+data/launch.sh "${DATA:-out}/$TRACK/$kind" "${SEED:-0}" "${RACES:-100}" "${JOBS:-8}" --track "$TRACK" --max-frames "${MAX_FRAMES:-21600}" $extra
+uv run python -m data.audit "${DATA:-out}/$TRACK/$kind"
+'''
+
+[tasks.cache]
+description = "Build TRACK's training cache from its state races, then check it on the CPU"
+run = '''
+: "${TRACK:?set TRACK to a course, e.g. TRACK=waluigi_pinball}"
+d=${DATA:-out}/$TRACK
+uv run python -m transition.data build --out "$d/cache" "$d/state"
+uv run python -m transition.check --cache "$d/cache"
+'''
+
+[tasks."train:transition"]
+description = "Train TRACK's transition model on GPUS GPUs (DATA/TRACK/runs/transition); STEPS, BATCH"
+run = '''
+: "${TRACK:?set TRACK to a course, e.g. TRACK=waluigi_pinball}"
+d=${DATA:-out}/$TRACK
+uv run torchrun --standalone --nproc-per-node "${GPUS:-1}" -m transition.train --cache "$d/cache" --out "$d/runs/transition" \
+  --steps "${STEPS:-160000}" --batch "${BATCH:-12}" --lr 4e-4 --warmup 3000 --eval-every 80000 --rollout-every 80000 \
+  --compile ${WANDB:+--wandb "$WANDB" --group "$TRACK" --name "$TRACK-transition"}
+'''
+
+[tasks."train:long-play"]
+description = "Fine-tune TRACK's transition model to keep karts on the road and boxes and objects in place (DATA/TRACK/runs/long-play)"
+run = '''
+: "${TRACK:?set TRACK to a course, e.g. TRACK=waluigi_pinball}"
+d=${DATA:-out}/$TRACK
+uv run torchrun --standalone --nproc-per-node "${GPUS:-1}" -m transition.train --cache "$d/cache" --out "$d/runs/long-play" \
+  --init "$d/runs/transition/checkpoint.pt" --road-height --height-drift 80 --object-drift 0.3 --resample-start 0 \
+  --steps "${STEPS:-10000}" --batch "${BATCH:-24}" --lr 1e-4 --warmup 300 --eval-every 10000 --rollout-every 10000 \
+  --compile ${WANDB:+--wandb "$WANDB" --group "$TRACK" --name "$TRACK-long-play"}
+'''
+
+[tasks."train:autoencoder"]
+description = "Train TRACK's autoencoder on its races with views (DATA/TRACK/runs/autoencoder); BATCH per GPU"
+run = '''
+: "${TRACK:?set TRACK to a course, e.g. TRACK=waluigi_pinball}"
+d=${DATA:-out}/$TRACK
+uv run python -m renderer.learned.course --cache "$d/cache" --rom roms/mkds.nds --out "$d/views/course.json"
+uv run torchrun --standalone --nproc-per-node "${GPUS:-1}" -m renderer.learned.autoencoder --data "$d/views" \
+  --out "$d/runs/autoencoder" --steps "${STEPS:-40000}" --batch "${BATCH:-64}" --eval-every 5000 \
+  --compile ${WANDB:+--wandb "$WANDB" --group "$TRACK" --name "$TRACK-autoencoder"}
+'''
+
+[tasks."train:renderer"]
+description = "Train TRACK's kart renderer on its races with views (DATA/TRACK/runs/renderer); BATCH per GPU"
+run = '''
+: "${TRACK:?set TRACK to a course, e.g. TRACK=waluigi_pinball}"
+d=${DATA:-out}/$TRACK
+uv run torchrun --standalone --nproc-per-node "${GPUS:-1}" -m renderer.learned.train --data "$d/views" \
+  --ae "$d/runs/autoencoder/checkpoint.pt" --out "$d/runs/renderer" --steps "${STEPS:-100000}" --batch "${BATCH:-96}" \
+  --lr 4e-4 --eval-every 5000 --camera-teacher-steps 5000 \
+  --compile ${WANDB:+--wandb "$WANDB" --group "$TRACK" --name "$TRACK-renderer"}
+'''
+
+[tasks."train:free-camera"]
+description = "Optional: fine-tune TRACK's kart renderer into a free-camera renderer (DATA/TRACK/runs/free-camera)"
+run = '''
+: "${TRACK:?set TRACK to a course, e.g. TRACK=waluigi_pinball}"
+d=${DATA:-out}/$TRACK
+uv run torchrun --standalone --nproc-per-node "${GPUS:-1}" -m renderer.free_camera.train --data "$d/views" \
+  --ae "$d/runs/autoencoder/checkpoint.pt" --init "$d/runs/renderer/checkpoint.pt" --out "$d/runs/free-camera" \
+  --steps "${STEPS:-100000}" --batch "${BATCH:-96}" --lr 1e-4 --eval-every 4000 \
+  --compile ${WANDB:+--wandb "$WANDB" --group "$TRACK" --name "$TRACK-free-camera"}
+'''
+
+[tasks.evaluate]
+description = "Optional: the long-play report of TRACK's transition model, 3 minutes of play (DATA/TRACK/runs/long-play/report.json)"
+run = '''
+: "${TRACK:?set TRACK to a course, e.g. TRACK=waluigi_pinball}"
+d=${DATA:-out}/$TRACK
+uv run python -m transition.evaluation --cache "$d/cache" --checkpoint "$d/runs/long-play/checkpoint.pt" \
+  --seconds 180 --out "$d/runs/long-play/report.json"
+'''

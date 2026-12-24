@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+.ruff_cache/
+
+# Your ROM, savestates and the game's save memory: never committed.
+roms/
+*.nds
+*.dst
+*.dsv
+
+# Races, caches, runs and the demo's weights.
+/out/
+demo/weights/
+
+# Settings of your machine.
+mise.local.toml
